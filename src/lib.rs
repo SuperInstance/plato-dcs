@@ -55,12 +55,16 @@ pub const COORDINATION_ENTRY_WINDOW: f64 = 1.7;
 
 /// Check if agents form a rigidly connected graph (Laman's theorem).
 pub fn is_rigidly_connected(agents: usize, avg_neighbors: usize) -> bool {
-    if agents <= 1 { return true; }
+    if agents <= 1 {
+        return true;
+    }
     avg_neighbors >= LAMAN_NEIGHBOR_THRESHOLD
 }
 
 /// Exact information capacity of Pythagorean manifold.
-pub fn info_capacity_exact() -> f64 { PYTHAGOREAN_INFO_BITS }
+pub fn info_capacity_exact() -> f64 {
+    PYTHAGOREAN_INFO_BITS
+}
 
 /// Estimated convergence time given average latency.
 pub fn convergence_time(avg_latency_ms: f64) -> f64 {
@@ -356,9 +360,10 @@ impl DcsEngine {
             })
             .collect();
 
-        state
-            .cycle_log
-            .push(format!("DIVIDE: '{}' → {} sub-tasks", state.problem.content, n));
+        state.cycle_log.push(format!(
+            "DIVIDE: '{}' → {} sub-tasks",
+            state.problem.content, n
+        ));
         state.phase = Phase::Assign;
         state
     }
@@ -373,7 +378,9 @@ impl DcsEngine {
 
         if state.agents.is_empty() {
             state.phase = Phase::Failed("No agents in pool".into());
-            state.cycle_log.push("ASSIGN: failed — empty agent pool".into());
+            state
+                .cycle_log
+                .push("ASSIGN: failed — empty agent pool".into());
             return state;
         }
 
@@ -456,7 +463,9 @@ impl DcsEngine {
                 "All {} solutions failed verification (threshold={:.4})",
                 before, threshold
             ));
-            state.cycle_log.push("VERIFY: all solutions rejected".into());
+            state
+                .cycle_log
+                .push("VERIFY: all solutions rejected".into());
             return state;
         }
 
@@ -483,7 +492,12 @@ impl DcsEngine {
         }
 
         let n = state.verified_solutions.len() as f64;
-        let avg_score = state.verified_solutions.iter().map(|s| s.score).sum::<f64>() / n;
+        let avg_score = state
+            .verified_solutions
+            .iter()
+            .map(|s| s.score)
+            .sum::<f64>()
+            / n;
         let fleet_score = avg_score * SYNTHESIS_BONUS;
 
         let content = state
@@ -503,8 +517,7 @@ impl DcsEngine {
 
         state.cycle_log.push(format!(
             "SYNTHESIZE: {} solutions merged, fleet_score={:.6}",
-            n as usize,
-            fleet_score
+            n as usize, fleet_score
         ));
         state.phase = Phase::Validate;
         state
@@ -528,7 +541,9 @@ impl DcsEngine {
                 "Fleet score {:.6} < threshold {:.6}",
                 state.validation_score, self.validation_threshold
             ));
-            state.cycle_log.push("VALIDATE: failed — score below threshold".into());
+            state
+                .cycle_log
+                .push("VALIDATE: failed — score below threshold".into());
             return state;
         }
 
@@ -845,7 +860,11 @@ mod tests {
         let problem = Tile::new("write a parser", Domain::Code, 0.5);
         let result = engine().run(DcsState::new(problem, agents));
 
-        assert!(result.is_complete(), "Expected Complete, got {}", result.phase);
+        assert!(
+            result.is_complete(),
+            "Expected Complete, got {}",
+            result.phase
+        );
         assert!(result.committed);
         assert!(result.synthesized.is_some());
         assert!(!result.cycle_log.is_empty());
